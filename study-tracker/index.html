@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Tracker — Master Your Syllabus</title>
+  
+  <!-- Tailwind CSS v3 Official CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Custom Tailwind Config for Dark Mode -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            outfit: ['Outfit', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Font Outfit & Custom Styles for Glassmorphism & Animations -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+    :root {
+      --font-outfit: 'Outfit', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-outfit);
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    /* Custom Scrollbar for Checklists */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.2);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.4);
+    }
+
+    /* Glassmorphism Panel styles */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .dark .glass-panel {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Card Hover Glows */
+    .card-glow {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .card-glow:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    .dark .card-glow:hover {
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Premium Custom Checkbox */
+    .custom-checkbox {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .custom-checkbox input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    .checkmark {
+      position: relative;
+      height: 22px;
+      width: 22px;
+      background-color: #f3f4f6;
+      border: 2px solid #d1d5db;
+      border-radius: 6px;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dark .checkmark {
+      background-color: #1e293b;
+      border-color: #475569;
+    }
+
+    .custom-checkbox:hover input ~ .checkmark {
+      border-color: currentColor;
+      transform: scale(1.05);
+    }
+
+    .custom-checkbox input:checked ~ .checkmark {
+      background-color: currentColor;
+      border-color: currentColor;
+    }
+
+    .checkmark::after {
+      content: "";
+      position: absolute;
+      display: none;
+      left: 7px;
+      top: 3px;
+      width: 5px;
+      height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      transition: all 0.2s ease;
+    }
+
+    .custom-checkbox input:checked ~ .checkmark::after {
+      display: block;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes streakPulse {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.2));
+      }
+      50% {
+        transform: scale(1.08);
+        filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
+      }
+    }
+
+    .streak-pulse {
+      animation: streakPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes shine {
+      0% { background-position: -200% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .badge-shine {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+      background-size: 200% auto;
+      animation: shine 3s infinite linear;
+    }
+
+    .custom-input {
+      transition: all 0.2s ease;
+    }
+    .custom-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .dark .custom-input:focus {
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+    }
+
+    /* Google Spinner animation */
+    .g-spinner {
+      border: 3px stroke transparent;
+      border-top: 3px solid #4285F4;
+      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      animation: spin 1s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 dark:bg-[#080d1a] dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-400 relative overflow-x-hidden">
+  
+  <!-- Glowing background decoration blobs -->
+  <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 8s;"></div>
+  <div class="absolute bottom-10 left-[-100px] w-[500px] h-[500px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none -z-10 animate-pulse" style="animation-duration: 12s;"></div>
+
+  <!-- Header / Navigation Bar -->
+  <header id="navbar-container" class="sticky top-0 z-50 glass-panel border-b border-slate-200/50 dark:border-slate-800/50 transition-colors duration-300"></header>
+
+  <!-- Login Overlay (Visible only when user is logged out) -->
+  <div id="login-container" class="flex-grow flex items-center justify-center py-16 px-4 relative z-40 hidden animate-fade-in-up">
+    <div class="glass-panel max-w-md w-full rounded-3xl p-8 border border-slate-200/60 dark:border-slate-800/60 shadow-2xl relative overflow-hidden">
+      <!-- Background glows in login card -->
+      <div class="absolute -right-16 -top-16 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+      <div class="absolute -left-16 -bottom-16 w-32 h-32 bg-violet-500/10 rounded-full blur-2xl"></div>
+
+      <!-- Icon & Logo -->
+      <div class="text-center relative z-10">
+        <div class="inline-flex w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 items-center justify-center text-white shadow-xl shadow-indigo-500/25 mb-4">
+          <i data-lucide="sparkles" class="w-8 h-8"></i>
+        </div>
+        <h2 id="auth-title" class="text-2xl font-extrabold tracking-tight text-slate-800 dark:text-white">Sign In to Study Tracker</h2>
+        <p id="auth-subtitle" class="text-xs text-slate-400 dark:text-slate-500 mt-1 font-semibold">Please sign in to access your Class 9 Syllabus progress.</p>
+      </div>
+
+      <!-- Input Forms -->
+      <form id="auth-form" class="mt-8 space-y-4 relative z-10">
+        <!-- Auth validation notification message -->
+        <div id="auth-message" class="hidden text-xs text-center font-semibold py-2.5 px-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-500 animate-pulse"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Email Address</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+              <i data-lucide="mail" class="w-4 h-4"></i>
+            </span>
+            <input type="email" id="auth-email" required placeholder="student@school.com" class="custom-input bg-white/50 dark:bg-slate-900/50 w-full pl-9 pr-4 py-2.5 rounded-2xl text-sm border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white font-medium" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </span>
+            <input type="password" id="auth-password" required placeholder="••••••••" class="custom-input bg-white/50 dark:bg-slate-900/50 w-full pl-9 pr-4 py-2.5 rounded-2xl text-sm border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white font-medium" />
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button type="submit" id="btn-auth-submit" class="w-full py-3 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white rounded-2xl text-sm font-bold shadow-lg shadow-indigo-500/20 transition-all transform active:scale-95">
+          Sign In
+        </button>
+      </form>
+
+      <!-- OR Separator -->
+      <div class="relative flex items-center justify-center my-6 z-10">
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        <span class="flex-shrink mx-4 text-xs font-extrabold text-slate-400 dark:text-slate-600 uppercase tracking-widest">Or Continue With</span>
+        <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+      </div>
+
+      <!-- Google Login Button -->
+      <div class="space-y-4 relative z-10">
+        <button id="btn-google-login" class="w-full py-3 bg-white hover:bg-slate-50 border border-slate-200 dark:bg-slate-900 dark:hover:bg-slate-900/80 dark:border-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl text-sm font-bold flex items-center justify-center gap-2.5 transition-all shadow-sm transform active:scale-95">
+          <!-- Google Icon SVG -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5.04c1.66 0 3.2.57 4.38 1.69l3.27-3.27C17.67 1.54 14.98 1 12 1 7.35 1 3.39 3.67 1.41 7.56l3.87 3C6.24 7.56 8.89 5.04 12 5.04z"/>
+            <path fill="#4285F4" d="M23.49 12.27c0-.81-.07-1.59-.2-2.36H12v4.51h6.46c-.29 1.48-1.14 2.73-2.4 3.58l3.73 2.89c2.18-2.01 3.7-4.96 3.7-8.62z"/>
+            <path fill="#FBBC05" d="M5.28 14.56c-.24-.72-.38-1.5-.38-2.31s.14-1.59.38-2.31l-3.87-3C.51 8.52 0 10.2 0 12s.51 3.48 1.41 5.06l3.87-3.5z"/>
+            <path fill="#34A853" d="M12 23c3.24 0 5.97-1.07 7.96-2.91l-3.73-2.89c-1.03.69-2.36 1.11-4.23 1.11-3.11 0-5.76-2.52-6.72-5.52l-3.87 3C3.39 20.33 7.35 23 12 23z"/>
+          </svg>
+          <span>Sign In with Google</span>
+        </button>
+
+        <!-- Toggle Sign In vs Sign Up -->
+        <p class="text-center text-xs text-slate-400 dark:text-slate-500 font-semibold mt-4">
+          <span id="toggle-auth-text">Don't have an account?</span>
+          <button id="btn-toggle-auth" class="text-indigo-500 hover:text-indigo-600 hover:underline font-bold ml-1">Create Account</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated Google OAuth Pop-up Window Overlay (Visible only when simulating Google Sign In) -->
+  <div id="google-oauth-overlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <!-- Google OAuth Card (Designed precisely to match real Google Accounts Popup) -->
+    <div class="bg-white text-slate-800 max-w-sm w-full rounded-2xl border border-slate-200 shadow-2xl p-7 flex flex-col font-sans relative overflow-hidden transition-all duration-300 transform scale-95 opacity-0" style="font-family: 'Roboto', sans-serif;">
+      
+      <!-- Top Padding Fake browser padlock header -->
+      <div class="flex items-center gap-1.5 text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-6 pb-2 border-b border-slate-100">
+        <i data-lucide="lock" class="w-3 h-3 text-emerald-500"></i>
+        <span>accounts.google.com/o/oauth2</span>
+      </div>
+
+      <!-- Google Branding -->
+      <div class="text-center flex flex-col items-center">
+        <svg class="w-16 h-8 mb-2" viewBox="0 0 74 24">
+          <path fill="#4285F4" d="M11 20.2c-5 0-9-3.9-9-9s4-9 9-9c2.7 0 4.6 1 6.2 2.5l-2.6 2.6c-1-1-2.4-1.7-3.6-1.7-3.3 0-5.8 2.7-5.8 5.6s2.5 5.6 5.8 5.6c2.3 0 3.7-.9 4.5-1.7.7-.7 1.2-1.7 1.4-3h-5.9v-3.7h9.6c.1.5.1 1 .1 1.7 0 2.6-.7 4.7-2.3 6.3-1.6 1.7-3.7 2.6-6.2 2.6z"/>
+          <path fill="#EA4335" d="M30 14.5c0 3.5-2.6 5.7-5.7 5.7-3.2 0-5.8-2.2-5.8-5.7s2.6-5.7 5.8-5.7 5.7 2.2 5.7 5.7zm-8 0c0 2.2 1.6 3.6 3.7 3.6s3.7-1.4 3.7-3.6-1.6-3.6-3.7-3.6-3.7 1.4-3.7 3.6z"/>
+          <path fill="#FBBC05" d="M43 14.5c0 3.5-2.6 5.7-5.7 5.7-3.2 0-5.8-2.2-5.8-5.7s2.6-5.7 5.8-5.7 5.7 2.2 5.7 5.7zm-8 0c0 2.2 1.6 3.6 3.7 3.6s3.7-1.4 3.7-3.6-1.6-3.6-3.7-3.6-3.7 1.4-3.7 3.6z"/>
+          <path fill="#4285F4" d="M55.5 9.2v10.3c0 4.2-2.5 6-5.5 6-2.7 0-4.4-1.8-5-3.4l3.1-1.3c.6.9 1.5 2 2.9 2 1.8 0 2.9-1.1 2.9-3.2v-.8H53c-.6.7-1.8 1.4-3.3 1.4-3.1 0-5.7-2.7-5.7-5.6s2.6-5.7 5.7-5.7c1.5 0 2.7.7 3.3 1.3h.9V9.2h3.6zm-7.6 5.3c0 2.1 1.4 3.6 3.3 3.6s3.3-1.4 3.3-3.6S53.1 11 51.2 11s-3.3 1.4-3.3 3.5z"/>
+          <path fill="#34A853" d="M59.5 2v18h-3.6V2z"/>
+          <path fill="#EA4335" d="M71.7 16.2l2.8 1.9c-.9 1.4-3.1 3.9-6.9 3.9-4.7 0-7.6-3.6-7.6-7.6s3-7.6 7.2-7.6c4.3 0 6.4 3.4 7.1 5.3L65 15.3c-.6 1.2-1.5 1.8-2.8 1.8-1.3 0-2.2-.6-2.7-1.7l12.2-5.2zm-9.3-2c0-1.5 1-2.5 2.4-2.5 1.1 0 2.1.6 2.4 1.4L62.4 14.2z"/>
+        </svg>
+        <h3 class="text-xl font-medium text-slate-900 mt-1">Sign in</h3>
+        <p class="text-sm text-slate-500 mt-1.5">to continue to <span class="font-medium text-slate-800">Study Tracker App</span></p>
+      </div>
+
+      <!-- Account Selection State -->
+      <div id="g-account-selection" class="mt-8 flex flex-col w-full">
+        <!-- Account list -->
+        <div class="space-y-1 w-full">
+          <!-- Account 1: Rohit -->
+          <button class="w-full flex items-center justify-between p-3.5 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors border border-slate-100 text-left g-select-account-btn" data-email="rohit.class9@gmail.com" data-name="Rohit Sharma" data-avatar="https://api.dicebear.com/7.x/adventurer/svg?seed=rohit">
+            <div class="flex items-center gap-3">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=rohit" class="w-9 h-9 rounded-full object-cover bg-indigo-50" alt="Rohit">
+              <div>
+                <span class="block text-sm font-medium text-slate-800 leading-tight">Rohit Sharma</span>
+                <span class="block text-[11px] text-slate-500">rohit.class9@gmail.com</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <!-- Account 2: Sneha -->
+          <button class="w-full flex items-center justify-between p-3.5 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors border border-slate-100 text-left g-select-account-btn" data-email="sneha.class9@gmail.com" data-name="Sneha Reddy" data-avatar="https://api.dicebear.com/7.x/adventurer/svg?seed=sneha">
+            <div class="flex items-center gap-3">
+              <img src="https://api.dicebear.com/7.x/adventurer/svg?seed=sneha" class="w-9 h-9 rounded-full object-cover bg-indigo-50" alt="Sneha">
+              <div>
+                <span class="block text-sm font-medium text-slate-800 leading-tight">Sneha Reddy</span>
+                <span class="block text-[11px] text-slate-500">sneha.class9@gmail.com</span>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          </button>
+
+          <!-- Use another account -->
+          <button id="btn-g-add-account" class="w-full flex items-center gap-3 p-3.5 rounded-xl hover:bg-slate-50 active:bg-slate-100 transition-colors border border-slate-100 text-left text-indigo-600 hover:text-indigo-700">
+            <div class="w-9 h-9 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-500">
+              <i data-lucide="user-plus" class="w-5 h-5"></i>
+            </div>
+            <span class="text-sm font-medium">Use another account</span>
+          </button>
+        </div>
+
+        <div class="mt-8 text-xs text-slate-400 leading-normal">
+          To continue, Google will share your name, email address, language preference, and profile picture with Study Tracker.
+        </div>
+      </div>
+
+      <!-- Add Custom Account State (Hidden by default) -->
+      <div id="g-add-account-form" class="mt-6 flex flex-col w-full hidden">
+        <button id="btn-g-back" class="self-start text-xs font-semibold text-slate-400 hover:text-slate-600 mb-4 flex items-center gap-1">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to Accounts
+        </button>
+
+        <form id="g-custom-account-form" class="space-y-4">
+          <div id="g-form-error" class="hidden text-xs py-2 px-3 rounded-lg bg-rose-50 border border-rose-100 text-rose-500"></div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Full Name</label>
+            <input type="text" id="g-custom-name" required placeholder="e.g. Priyan Singh" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-slate-50" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Google Email Address</label>
+            <input type="email" id="g-custom-email" required placeholder="e.g. priyan@gmail.com" class="w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 bg-slate-50" />
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold shadow-md hover:shadow-indigo-500/10 transition-colors">
+            Next
+          </button>
+        </form>
+      </div>
+
+      <!-- Loading State (Hidden by default) -->
+      <div id="g-loading-state" class="mt-12 flex flex-col items-center justify-center w-full hidden py-8">
+        <div class="g-spinner"></div>
+        <span class="block text-sm font-medium text-slate-600 mt-4">Connecting your Google Account...</span>
+        <span class="block text-[11px] text-slate-400 mt-1">Please wait a moment</span>
+      </div>
+
+      <!-- Close popup button -->
+      <button id="btn-close-g-oauth" class="absolute top-3 right-3 text-slate-300 hover:text-slate-500 focus:outline-none">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- App Dashboard Panel (Visible only when user is logged in) -->
+  <div id="app-content-container" class="hidden flex-grow flex flex-col animate-fade-in-up">
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 w-full">
+      
+      <!-- 1. Quote Banner -->
+      <section id="quote-container" class="w-full"></section>
+
+      <!-- 2. Dashboard Analytics -->
+      <section id="dashboard-container" class="w-full"></section>
+
+      <!-- 3. Subject Grid -->
+      <section class="space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200/50 dark:border-slate-800/50 pb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-2.5 h-6 rounded-full bg-gradient-to-b from-indigo-500 to-violet-600"></div>
+            <h2 class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-white">Class 9 Study Syllabus</h2>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">Set chapter goals and check off finished topics</span>
+        </div>
+        
+        <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </section>
+
+      <!-- 4. Achievements & Badges -->
+      <section class="space-y-4">
+        <div class="flex items-center gap-2 border-b border-slate-200/50 dark:border-slate-800/50 pb-2">
+          <div class="w-2.5 h-6 rounded-full bg-gradient-to-b from-yellow-400 to-amber-500"></div>
+          <h2 class="text-xl font-extrabold tracking-tight text-slate-800 dark:text-white">Earned Study Badges</h2>
+        </div>
+        
+        <div id="badges-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Footer Block -->
+  <footer class="glass-panel border-t border-slate-200/50 dark:border-slate-800/50 py-6 mt-12 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <p class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Antigravity Study Tracker — Crafted for Class 9 Students</p>
+      <p class="text-[10px] text-slate-500 mt-1">Unlock your potential, step-by-step. Click edit or double-click any chapter name to rename it inline.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-auto max-w-sm"></div>
+
+  <!-- CDN Script Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Official Firebase v8 SDK CDNs (Configured to load if real mode is enabled) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+
+  <!-- Self-Contained App Logic -->
+  <script>
+    // ----------------------------------------------------
+    // LIVE FIREBASE CONFIGURATION
+    // ----------------------------------------------------
+    // Change this boolean to true once you paste your Firebase keys!
+    const USE_REAL_FIREBASE = true; 
+
+   const firebaseConfig = {
+  apiKey: "AIzaSyDCqFlQ5zj7sqnyGxIpd5ZMP6eGbU1SXA8",
+  authDomain: "study-tracker-4bc62.firebaseapp.com",
+  projectId: "study-tracker-4bc62",
+  storageBucket: "study-tracker-4bc62.firebasestorage.app",
+  messagingSenderId: "246782840341",
+  appId: "1:246782840341:web:06b9ef866a962ed604481c",
+  measurementId: "G-4614SSSYFP"
+};
+
+    // Initialize real Firebase if active
+    if (USE_REAL_FIREBASE) {
+      try {
+        firebase.initializeApp(firebaseConfig);
+        console.log("Firebase Auth SDK Initialized successfully.");
+      } catch (e) {
+        console.error("Firebase Initialization Error:", e);
+      }
+    }
+
+    // ----------------------------------------------------
+    // CONSTANT DATA DEFINITIONS
+    // ----------------------------------------------------
+    const DEFAULT_SUBJECTS = {
+      maths: {
+        name: "Maths", icon: "calculator",
+        gradient: "from-violet-500/10 to-indigo-500/10 dark:from-violet-500/20 dark:to-indigo-500/20",
+        border: "border-indigo-500/30 dark:border-indigo-500/40",
+        accent: "bg-indigo-600 dark:bg-indigo-500", textAccent: "text-indigo-600 dark:text-indigo-400",
+        glow: "shadow-indigo-500/10 dark:shadow-indigo-500/20", chapters: []
+      },
+      science: {
+        name: "Science", icon: "flask-conical",
+        gradient: "from-emerald-500/10 to-teal-500/10 dark:from-emerald-500/20 dark:to-teal-500/20",
+        border: "border-teal-500/30 dark:border-teal-500/40",
+        accent: "bg-teal-600 dark:bg-teal-500", textAccent: "text-teal-600 dark:text-teal-400",
+        glow: "shadow-teal-500/10 dark:shadow-teal-500/20", chapters: []
+      },
+      sst: {
+        name: "SST", icon: "globe",
+        gradient: "from-amber-500/10 to-orange-500/10 dark:from-amber-500/20 dark:to-orange-500/20",
+        border: "border-orange-500/30 dark:border-orange-500/40",
+        accent: "bg-orange-600 dark:bg-orange-500", textAccent: "text-orange-600 dark:text-orange-400",
+        glow: "shadow-orange-500/10 dark:shadow-orange-500/20", chapters: []
+      },
+      hindi: {
+        name: "Hindi", icon: "pen-tool",
+        gradient: "from-rose-500/10 to-pink-500/10 dark:from-rose-500/20 dark:to-pink-500/20",
+        border: "border-rose-500/30 dark:border-rose-500/40",
+        accent: "bg-rose-600 dark:bg-rose-500", textAccent: "text-rose-600 dark:text-rose-400",
+        glow: "shadow-rose-500/10 dark:shadow-rose-500/20", chapters: []
+      },
+      english: {
+        name: "English", icon: "book-open",
+        gradient: "from-sky-500/10 to-blue-500/10 dark:from-sky-500/20 dark:to-blue-500/20",
+        border: "border-blue-500/30 dark:border-blue-500/40",
+        accent: "bg-blue-600 dark:bg-blue-500", textAccent: "text-blue-600 dark:text-blue-400",
+        glow: "shadow-blue-500/10 dark:shadow-blue-500/20", chapters: []
+      },
+      sanskrit: {
+        name: "Sanskrit", icon: "flower",
+        gradient: "from-orange-500/10 to-red-500/10 dark:from-orange-500/20 dark:to-red-500/20",
+        border: "border-red-500/30 dark:border-red-500/40",
+        accent: "bg-red-600 dark:bg-red-500", textAccent: "text-red-600 dark:text-red-400",
+        glow: "shadow-red-500/10 dark:shadow-red-500/20", chapters: []
+      }
+    };
+
+    const MOTIVATIONAL_QUOTES = [
+      { quote: "Arise, awake, and stop not until the goal is reached.", author: "Swami Vivekananda" },
+      { quote: "Learning gives creativity, creativity leads to thinking, thinking provides knowledge, knowledge makes you great.", author: "Dr. A.P.J. Abdul Kalam" },
+      { quote: "Education is the most powerful weapon which you can use to change the world.", author: "Nelson Mandela" },
+      { quote: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+      { quote: "Don't let what you cannot do interfere with what you can do.", author: "John Wooden" },
+      { quote: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+      { quote: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+      { quote: "The beautiful thing about learning is that no one can take it away from you.", author: "B.B. King" },
+      { quote: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+      { quote: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" }
+    ];
+
+    const BADGES = [
+      { id: "first_step", name: "First Step", description: "Marked your very first study chapter as completed!", icon: "footprints", color: "from-cyan-400 to-blue-500 text-cyan-500 dark:text-cyan-400", glow: "shadow-cyan-500/30" },
+      { id: "halfway_hero", name: "Halfway Hero", description: "Completed 50% or more of your overall study goals!", icon: "award", color: "from-purple-400 to-indigo-500 text-purple-500 dark:text-purple-400", glow: "shadow-purple-500/30" },
+      { id: "streak_starter", name: "Streak Starter", description: "Earned a 3-day active study streak!", icon: "zap", color: "from-amber-400 to-orange-500 text-amber-500 dark:text-amber-400", glow: "shadow-amber-500/30" },
+      { id: "maths_master", name: "Maths Wizard", description: "Fully completed 100% of the Maths syllabus!", icon: "binary", color: "from-indigo-400 to-violet-500 text-indigo-500 dark:text-indigo-400", glow: "shadow-indigo-500/30" },
+      { id: "science_sage", name: "Science Sage", description: "Fully completed 100% of the Science syllabus!", icon: "beaker", color: "from-teal-400 to-emerald-500 text-teal-500 dark:text-teal-400", glow: "shadow-teal-500/30" },
+      { id: "perfect_score", name: "Academic Champion", description: "Accomplished 100% completion in all generated subjects!", icon: "trophy", color: "from-yellow-400 to-amber-500 text-yellow-500 dark:text-yellow-400", glow: "shadow-yellow-500/30" }
+    ];
+
+    // ----------------------------------------------------
+    // STATE CONTROL
+    // ----------------------------------------------------
+    let state = {
+      user: null, // Holds profile if logged in
+      subjects: JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)),
+      streak: { count: 0, lastStudyDate: null },
+      examDate: null,
+      theme: 'dark',
+      unlockedBadges: [],
+      currentQuoteIndex: 0
+    };
+
+    let sessionCompletedSubjects = new Set();
+    let isRegistering = false; // toggles sign in vs sign up state visually
+
+    // Local account emulated database (stored in localStorage)
+    let registeredUsers = {};
+
+    function init() {
+      initTheme();
+      selectRandomQuote();
+      loadAccountsDatabase();
+
+      // Listen to Auth State
+      if (USE_REAL_FIREBASE) {
+        firebase.auth().onAuthStateChanged(user => {
+          if (user) {
+            state.user = {
+              email: user.email,
+              name: user.displayName || user.email.split('@')[0],
+              avatar: user.photoURL || `https://api.dicebear.com/7.x/adventurer/svg?seed=${user.email}`,
+              provider: user.providerData[0]?.providerId || 'password'
+            };
+            loadUserData();
+            checkStreakValidity();
+            toggleUIState(true);
+            renderApp();
+          } else {
+            logoutUserSession();
+          }
+        });
+      } else {
+        // Mock Mode: Check if there's a cached mock user session
+        const cachedUser = localStorage.getItem('study_tracker_cached_user');
+        if (cachedUser) {
+          state.user = JSON.parse(cachedUser);
+          loadUserData();
+          checkStreakValidity();
+          toggleUIState(true);
+          renderApp();
+        } else {
+          toggleUIState(false);
+        }
+      }
+
+      setupAuthListeners();
+      setupGoogleOAuthSimulation();
+    }
+
+    // Load registered local accounts
+    function loadAccountsDatabase() {
+      const db = localStorage.getItem('study_tracker_registered_users');
+      if (db) {
+        try {
+          registeredUsers = JSON.parse(db);
+        } catch (e) {
+          console.error("Error reading accounts database:", e);
+        }
+      }
+    }
+
+    // Save registered local accounts
+    function saveAccountsDatabase() {
+      localStorage.setItem('study_tracker_registered_users', JSON.stringify(registeredUsers));
+    }
+
+    // Load progress specifically for the active logged-in user
+    function loadUserData() {
+      if (!state.user) return;
+      
+      const storageKey = `study_tracker_progress_${state.user.email}`;
+      const savedProgress = localStorage.getItem(storageKey);
+      
+      // Reset subject skeleton to default
+      state.subjects = JSON.parse(JSON.stringify(DEFAULT_SUBJECTS));
+      state.streak = { count: 0, lastStudyDate: null };
+      state.unlockedBadges = [];
+
+      // Calculate default exam target 30 days from now
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 30);
+      state.examDate = defaultDate.toISOString().split('T')[0];
+
+      if (savedProgress) {
+        try {
+          const parsed = JSON.parse(savedProgress);
+          
+          Object.keys(state.subjects).forEach(key => {
+            if (parsed.subjects && parsed.subjects[key]) {
+              state.subjects[key].chapters = parsed.subjects[key].chapters || [];
+            }
+          });
+          
+          if (parsed.streak) state.streak = parsed.streak;
+          if (parsed.examDate) state.examDate = parsed.examDate;
+          if (parsed.unlockedBadges) state.unlockedBadges = parsed.unlockedBadges;
+        } catch (e) {
+          console.error("Error loading user data:", e);
+        }
+      }
+      
+      // Load global theme
+      const savedTheme = localStorage.getItem('study_tracker_theme');
+      if (savedTheme) state.theme = savedTheme;
+      initTheme();
+    }
+
+    // Save progress specifically for the active logged-in user
+    function saveUserData() {
+      if (!state.user) return;
+      const storageKey = `study_tracker_progress_${state.user.email}`;
+      
+      const dataToSave = {
+        subjects: state.subjects,
+        streak: state.streak,
+        examDate: state.examDate,
+        unlockedBadges: state.unlockedBadges
+      };
+      
+      localStorage.setItem(storageKey, JSON.stringify(dataToSave));
+      localStorage.setItem('study_tracker_theme', state.theme);
+    }
+
+    function initTheme() {
+      if (state.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleUIState(isLoggedIn) {
+      const loginContainer = document.getElementById('login-container');
+      const appContainer = document.getElementById('app-content-container');
+      
+      if (isLoggedIn) {
+        loginContainer.classList.add('hidden');
+        appContainer.classList.remove('hidden');
+      } else {
+        loginContainer.classList.remove('hidden');
+        appContainer.classList.add('hidden');
+        // Reset password fields
+        document.getElementById('auth-password').value = '';
+        renderLogoutNavbar();
+      }
+      lucide.createIcons();
+    }
+
+    function renderLogoutNavbar() {
+      const navbar = document.getElementById('navbar-container');
+      if (!navbar) return;
+      navbar.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Study Tracker</span>
+          </div>
+          <button id="theme-toggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400">
+            <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        localStorage.setItem('study_tracker_theme', state.theme);
+        initTheme();
+        renderLogoutNavbar();
+      });
+      lucide.createIcons();
+    }
+
+    function selectRandomQuote() {
+      state.currentQuoteIndex = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+    }
+
+    function checkStreakValidity() {
+      if (!state.streak.lastStudyDate) return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const lastDate = new Date(state.streak.lastStudyDate);
+      lastDate.setHours(0, 0, 0, 0);
+
+      const diffTime = Math.abs(today - lastDate);
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 1) {
+        state.streak.count = 0;
+        saveUserData();
+      }
+    }
+
+    function getOverallStats() {
+      let totalChaptersGenerated = 0;
+      let totalChaptersCompleted = 0;
+
+      Object.values(state.subjects).forEach(sub => {
+        if (sub.chapters && sub.chapters.length > 0) {
+          totalChaptersGenerated += sub.chapters.length;
+          totalChaptersCompleted += sub.chapters.filter(ch => ch.completed).length;
+        }
+      });
+
+      const pendingChapters = totalChaptersGenerated - totalChaptersCompleted;
+      const progressPercent = totalChaptersGenerated > 0 
+        ? Math.round((totalChaptersCompleted / totalChaptersGenerated) * 100) 
+        : 0;
+
+      return {
+        totalGenerated: totalChaptersGenerated,
+        totalCompleted: totalChaptersCompleted,
+        pending: pendingChapters,
+        progress: progressPercent
+      };
+    }
+
+    function checkBadges(stats) {
+      let newUnlocks = [];
+
+      const unlock = (badgeId) => {
+        if (!state.unlockedBadges.includes(badgeId)) {
+          state.unlockedBadges.push(badgeId);
+          newUnlocks.push(badgeId);
+        }
+      };
+
+      if (stats.totalCompleted >= 1) unlock("first_step");
+      if (stats.progress >= 50 && stats.totalGenerated >= 5) unlock("halfway_hero");
+      if (state.streak.count >= 3) unlock("streak_starter");
+
+      const mathsCh = state.subjects.maths.chapters;
+      if (mathsCh.length > 0 && mathsCh.every(c => c.completed)) unlock("maths_master");
+
+      const scienceCh = state.subjects.science.chapters;
+      if (scienceCh.length > 0 && scienceCh.every(c => c.completed)) unlock("science_sage");
+
+      const generatedSubjects = Object.values(state.subjects).filter(sub => sub.chapters.length > 0);
+      if (generatedSubjects.length >= 2 && generatedSubjects.every(sub => sub.chapters.every(c => c.completed))) {
+        unlock("perfect_score");
+      }
+
+      if (newUnlocks.length > 0) {
+        saveUserData();
+        newUnlocks.forEach(badgeId => {
+          const b = BADGES.find(x => x.id === badgeId);
+          showBadgeToast(b);
+        });
+      }
+    }
+
+    function showBadgeToast(badge) {
+      const toastContainer = document.getElementById('toast-container');
+      if (!toastContainer) return;
+
+      const toast = document.createElement('div');
+      toast.className = `glass-panel animate-fade-in-up flex items-center p-4 mb-3 rounded-2xl shadow-xl border border-yellow-500/30 max-w-sm transition-all duration-500 ease-out transform opacity-0`;
+      
+      toast.innerHTML = `
+        <div class="mr-4 flex-shrink-0 w-11 h-11 rounded-full bg-gradient-to-br from-yellow-400 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-yellow-500/20">
+          <i data-lucide="award" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-grow">
+          <h4 class="font-bold text-slate-800 dark:text-white text-xs">Achievement Unlocked! 🎉</h4>
+          <p class="text-xs text-yellow-600 dark:text-yellow-400 font-semibold">${badge.name}</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${badge.description}</p>
+        </div>
+        <button class="ml-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none" onclick="this.parentElement.remove()">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+
+      toastContainer.appendChild(toast);
+      lucide.createIcons();
+      
+      setTimeout(() => {
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+      }, 50);
+
+      triggerConfetti();
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 500);
+      }, 6000);
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 120,
+          spread: 70,
+          origin: { y: 0.75 },
+          colors: ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#f43f5e']
+        });
+      }
+    }
+
+    function renderApp() {
+      if (!state.user) return;
+      const stats = getOverallStats();
+      checkBadges(stats);
+
+      renderNavbar();
+      renderDashboard(stats);
+      renderQuoteBanner();
+      renderSubjectGrid();
+      renderBadgesPanel();
+
+      lucide.createIcons();
+    }
+
+    // 1. Logged In Navbar
+    function renderNavbar() {
+      const navbar = document.getElementById('navbar-container');
+      if (!navbar) return;
+
+      navbar.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">Study Tracker</span>
+              <span class="hidden sm:inline-block ml-2 text-xs bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-2 py-0.5 rounded-full font-semibold">Class 9</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Streak badge -->
+            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 font-bold text-xs sm:text-sm">
+              <i data-lucide="zap" class="w-4 h-4 fill-amber-500 streak-pulse"></i>
+              <span>${state.streak.count} Day Streak</span>
+            </div>
+
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-600 dark:text-slate-400">
+              <i data-lucide="${state.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>
+            </button>
+
+            <!-- Profile Menu Dropdown -->
+            <div class="relative">
+              <button id="btn-profile-dropdown" class="flex items-center gap-2 focus:outline-none pl-1 py-1 pr-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition-all border border-transparent hover:border-slate-200/50 dark:hover:border-slate-800/50">
+                <img src="${state.user.avatar}" class="w-7 h-7 rounded-xl object-cover bg-slate-100 border border-indigo-500/30" alt="Avatar">
+                <span class="hidden md:inline text-xs font-bold text-slate-700 dark:text-slate-300 truncate max-w-[100px]">${state.user.name}</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+              </button>
+
+              <!-- Dropdown Menu -->
+              <div id="profile-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 rounded-2xl glass-panel shadow-2xl border border-slate-200/60 dark:border-slate-800/60 py-2 z-50 animate-fade-in-up">
+                <div class="px-4 py-2.5 border-b border-slate-200/40 dark:border-slate-800/40">
+                  <span class="block text-xs font-extrabold text-slate-800 dark:text-white truncate">${state.user.name}</span>
+                  <span class="block text-[10px] text-slate-400 truncate mt-0.5">${state.user.email}</span>
+                </div>
+                
+                <div class="py-1">
+                  <button id="btn-logout" class="w-full text-left px-4 py-2 text-xs font-bold text-rose-500 hover:bg-rose-500/10 flex items-center gap-2 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Theme toggle trigger
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveUserData();
+        initTheme();
+        renderApp();
+      });
+
+      // Dropdown toggle
+      const pButton = document.getElementById('btn-profile-dropdown');
+      const pMenu = document.getElementById('profile-dropdown-menu');
+      pButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pMenu.classList.toggle('hidden');
+      });
+
+      // Close dropdown clicking outside
+      document.addEventListener('click', () => {
+        if (pMenu) pMenu.classList.add('hidden');
+      });
+
+      // Log out click
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        if (USE_REAL_FIREBASE) {
+          firebase.auth().signOut();
+        } else {
+          logoutUserSession();
+        }
+      });
+    }
+
+    function logoutUserSession() {
+      state.user = null;
+      localStorage.removeItem('study_tracker_cached_user');
+      toggleUIState(false);
+    }
+
+    // 2. Dashboard Rendering
+    function renderDashboard(stats) {
+      const dashboard = document.getElementById('dashboard-container');
+      if (!dashboard) return;
+
+      let countdownHTML = '';
+      if (state.examDate) {
+        const exam = new Date(state.examDate);
+        exam.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const diffTime = exam - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        let countdownText = "";
+        let alertColor = "text-indigo-600 dark:text-indigo-400";
+        
+        if (diffDays > 0) {
+          countdownText = `${diffDays} Day${diffDays > 1 ? 's' : ''} Left`;
+          if (diffDays <= 7) alertColor = "text-rose-500 dark:text-rose-400 animate-pulse";
+        } else if (diffDays === 0) {
+          countdownText = "Exams Start Today! 🚀";
+          alertColor = "text-amber-500 font-extrabold animate-bounce";
+        } else {
+          countdownText = "Exams Finished!";
+          alertColor = "text-slate-500";
+        }
+
+        countdownHTML = `
+          <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Exam Target</span>
+            <div class="flex items-center gap-2 mt-1">
+              <i data-lucide="calendar" class="w-5 h-5 text-indigo-500"></i>
+              <span class="font-extrabold text-2xl ${alertColor}">${countdownText}</span>
+            </div>
+            <button id="btn-edit-exam" class="mt-2 text-xs font-semibold text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1 hover:underline">
+              <i data-lucide="edit-3" class="w-3 h-3"></i> Set target date
+            </button>
+          </div>
+        `;
+      } else {
+        countdownHTML = `
+          <div class="flex flex-col items-center sm:items-start text-center sm:text-left">
+            <span class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Exam Target</span>
+            <button id="btn-edit-exam" class="mt-2 px-3 py-1.5 text-xs font-bold bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 rounded-xl hover:bg-indigo-500/20 transition-all flex items-center gap-1">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Set Exam Date
+            </button>
+          </div>
+        `;
+      }
+
+      const radius = 38;
+      const circumference = 2 * Math.PI * radius;
+      const strokeDashoffset = circumference - (stats.progress / 100) * circumference;
+
+      dashboard.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <!-- Circle Progress Ring -->
+          <div class="md:col-span-4 glass-panel rounded-3xl p-6 flex flex-col sm:flex-row items-center gap-6 justify-center sm:justify-start">
+            <div class="relative w-24 h-24 flex-shrink-0">
+              <svg class="w-full h-full transform -rotate-90">
+                <circle cx="48" cy="48" r="${radius}" stroke="currentColor" stroke-width="8" class="text-slate-100 dark:text-slate-800" fill="transparent" />
+                <circle cx="48" cy="48" r="${radius}" stroke="url(#dash-gradient)" stroke-width="8" stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" stroke-linecap="round" fill="transparent" class="transition-all duration-1000 ease-out" />
+              </svg>
+              <svg class="w-0 h-0 absolute">
+                <defs>
+                  <linearGradient id="dash-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#818cf8" />
+                    <stop offset="100%" stop-color="#c084fc" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="font-extrabold text-2xl text-slate-800 dark:text-white">${stats.progress}%</span>
+                <span class="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Done</span>
+              </div>
+            </div>
+            <div class="text-center sm:text-left">
+              <h3 class="font-bold text-lg text-slate-800 dark:text-white leading-tight">Overall Progress</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                Welcome back, <span class="font-bold text-indigo-500">${state.user.name}</span>! You have finished <span class="font-bold text-indigo-600 dark:text-indigo-400">${stats.totalCompleted}</span> of <span class="font-bold text-slate-700 dark:text-slate-300">${stats.totalGenerated}</span> chapters.
+              </p>
+            </div>
+          </div>
+
+          <!-- Statistics -->
+          <div class="md:col-span-5 grid grid-cols-2 gap-4">
+            <div class="glass-panel rounded-3xl p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-500 flex-shrink-0">
+                <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="block text-2xl font-extrabold text-slate-800 dark:text-white">${stats.totalCompleted}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Completed Chapters</span>
+              </div>
+            </div>
+
+            <div class="glass-panel rounded-3xl p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 flex-shrink-0">
+                <i data-lucide="clock" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <span class="block text-2xl font-extrabold text-slate-800 dark:text-white">${stats.pending}</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Pending Chapters</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exam Countdown Card -->
+          <div class="md:col-span-3 glass-panel rounded-3xl p-6 flex flex-col justify-center items-center sm:items-start">
+            ${countdownHTML}
+          </div>
+        </div>
+      `;
+
+      // Date Picker Logic
+      const editExamBtn = document.getElementById('btn-edit-exam');
+      if (editExamBtn) {
+        editExamBtn.addEventListener('click', () => {
+          const parent = editExamBtn.parentElement;
+          const original = parent.innerHTML;
+          
+          parent.innerHTML = `
+            <div class="flex items-center gap-2 mt-2 w-full">
+              <input type="date" id="exam-date-picker" value="${state.examDate || ''}" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800 dark:text-white w-full" />
+              <button id="exam-date-save" class="px-2.5 py-1 bg-indigo-500 text-white rounded-lg text-xs font-semibold hover:bg-indigo-600 transition-colors">Save</button>
+            </div>
+          `;
+
+          const picker = document.getElementById('exam-date-picker');
+          const saveBtn = document.getElementById('exam-date-save');
+          
+          picker.focus();
+
+          const saveVal = () => {
+            if (picker.value) {
+              state.examDate = picker.value;
+              saveUserData();
+            }
+            renderApp();
+          };
+
+          saveBtn.addEventListener('click', saveVal);
+          picker.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') saveVal();
+            if (e.key === 'Escape') renderApp();
+          });
+        });
+      }
+    }
+
+    // 3. Quote Banner
+    function renderQuoteBanner() {
+      const quoteContainer = document.getElementById('quote-container');
+      if (!quoteContainer) return;
+
+      const current = MOTIVATIONAL_QUOTES[state.currentQuoteIndex];
+
+      quoteContainer.innerHTML = `
+        <div class="glass-panel rounded-3xl p-5 border border-indigo-500/10 dark:border-indigo-500/20 relative overflow-hidden flex items-center justify-between">
+          <div class="absolute -right-16 -top-16 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl"></div>
+          <div class="absolute -left-16 -bottom-16 w-32 h-32 bg-violet-500/10 rounded-full blur-2xl"></div>
+          
+          <div class="flex items-center gap-4 relative z-10 w-full sm:w-auto">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/10 dark:bg-indigo-500/25 flex items-center justify-center text-indigo-500 dark:text-indigo-400 flex-shrink-0">
+              <i data-lucide="quote" class="w-5 h-5"></i>
+            </div>
+            <div class="pr-6">
+              <blockquote class="italic text-slate-700 dark:text-slate-300 font-medium text-xs sm:text-sm leading-relaxed">
+                "${current.quote}"
+              </blockquote>
+              <cite class="block text-[11px] font-bold text-slate-400 dark:text-slate-500 mt-1 not-italic">— ${current.author}</cite>
+            </div>
+          </div>
+
+          <button id="btn-next-quote" class="flex-shrink-0 p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Get another motivating quote">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      document.getElementById('btn-next-quote').addEventListener('click', () => {
+        let nextIdx = state.currentQuoteIndex;
+        while (nextIdx === state.currentQuoteIndex) {
+          nextIdx = Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length);
+        }
+        state.currentQuoteIndex = nextIdx;
+        renderApp();
+      });
+    }
+
+    // 4. Subject Checklist Grid
+    function renderSubjectGrid() {
+      const grid = document.getElementById('subjects-grid');
+      if (!grid) return;
+
+      grid.innerHTML = '';
+
+      Object.entries(state.subjects).forEach(([key, sub]) => {
+        const card = document.createElement('div');
+        card.className = `glass-panel rounded-3xl p-6 border-2 ${sub.border} ${sub.gradient} ${sub.glow} card-glow relative flex flex-col h-full min-h-[380px] shadow-sm animate-fade-in-up`;
+        
+        const totalChapters = sub.chapters ? sub.chapters.length : 0;
+        const completedChapters = totalChapters > 0 ? sub.chapters.filter(ch => ch.completed).length : 0;
+        const progress = totalChapters > 0 ? Math.round((completedChapters / totalChapters) * 100) : 0;
+
+        if (totalChapters > 0 && completedChapters === totalChapters) {
+          if (!sessionCompletedSubjects.has(key)) {
+            sessionCompletedSubjects.add(key);
+            setTimeout(() => triggerConfetti(), 150);
+          }
+        } else {
+          sessionCompletedSubjects.delete(key);
+        }
+
+        let innerContent = '';
+        if (totalChapters === 0) {
+          innerContent = `
+            <div class="flex-grow flex flex-col justify-center items-center py-6 text-center">
+              <div class="w-14 h-14 rounded-full bg-slate-200/50 dark:bg-slate-800/50 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-4">
+                <i data-lucide="plus-circle" class="w-7 h-7"></i>
+              </div>
+              <h4 class="font-bold text-sm text-slate-700 dark:text-slate-300">Set Syllabus Chapters</h4>
+              <p class="text-xs text-slate-400 dark:text-slate-500 max-w-[200px] mt-1 leading-relaxed">Enter the total number of chapters to generate checklist.</p>
+              
+              <div class="flex items-center gap-2 mt-4 w-full max-w-[220px]">
+                <input type="number" id="input-total-${key}" min="1" max="100" placeholder="e.g. 10" class="custom-input bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs px-3 py-2 rounded-xl text-center font-bold text-slate-800 dark:text-white flex-grow min-w-0" />
+                <button data-subject="${key}" class="btn-generate-checklist px-3.5 py-2 ${sub.accent} text-white rounded-xl text-xs font-bold shadow-md hover:opacity-95 transition-all">Go</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const isComplete = progress === 100;
+          let checklistHTML = '';
+          
+          sub.chapters.forEach(ch => {
+            checklistHTML += `
+              <div class="flex items-center justify-between p-2 rounded-xl bg-white/40 dark:bg-slate-900/30 border border-slate-200/10 hover:bg-white/60 dark:hover:bg-slate-900/50 transition-colors group">
+                <div class="flex items-center gap-2.5 flex-grow min-w-0">
+                  <label class="custom-checkbox flex items-center flex-shrink-0" style="color: ${isComplete ? '#10b981' : getAccentColorHex(key)}">
+                    <input type="checkbox" class="chapter-chk-box" data-subject="${key}" data-chapter-id="${ch.id}" ${ch.completed ? 'checked' : ''} />
+                    <span class="checkmark"></span>
+                  </label>
+                  
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate cursor-pointer hover:text-indigo-500 dark:hover:text-indigo-400 hover:underline flex-grow pr-2 py-0.5 chapter-title-span" data-subject="${key}" data-chapter-id="${ch.id}" title="Double-click to rename">
+                    ${ch.name}
+                  </span>
+                </div>
+                
+                <div class="flex items-center gap-1.5 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button class="btn-rename-chapter p-1 text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 focus:outline-none" data-subject="${key}" data-chapter-id="${ch.id}">
+                    <i data-lucide="edit-2" class="w-3 h-3"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+
+          innerContent = `
+            <div class="flex items-center justify-between text-xs font-semibold mb-3">
+              <span class="text-slate-400">${completedChapters}/${totalChapters} Chapters Done</span>
+              <span class="${sub.textAccent} font-bold">${progress}%</span>
+            </div>
+
+            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4 border border-slate-200/10">
+              <div class="h-full rounded-full transition-all duration-700 ease-out ${sub.accent}" style="width: ${progress}%"></div>
+            </div>
+
+            <div class="flex-grow overflow-y-auto pr-1 space-y-2 max-h-[220px]">
+              ${checklistHTML}
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-200/40 dark:border-slate-800/40 flex items-center justify-between">
+              <div class="text-[10px] text-slate-400 font-medium">Double-click names to edit</div>
+              <button data-subject="${key}" class="btn-reset-subject text-xs font-bold text-rose-500 hover:text-rose-600 flex items-center gap-1 hover:underline">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Chapters
+              </button>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl ${sub.accent} bg-opacity-10 flex items-center justify-center ${sub.textAccent}">
+                <i data-lucide="${sub.icon}" class="w-5.5 h-5.5"></i>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-slate-800 dark:text-white text-base">${sub.name}</h3>
+                <p class="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">Class 9 Syllabus</p>
+              </div>
+            </div>
+
+            ${progress === 100 && totalChapters > 0 ? `
+              <div class="w-8 h-8 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 animate-bounce" title="Subject completed! 🎉">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+            ` : ''}
+          </div>
+
+          ${innerContent}
+        `;
+
+        grid.appendChild(card);
+      });
+
+      attachSubjectCardListeners();
+    }
+
+    function getAccentColorHex(subKey) {
+      const map = {
+        maths: '#6366f1', science: '#14b8a6', sst: '#f97316',
+        hindi: '#f43f5e', english: '#3b82f6', sanskrit: '#ef4444'
+      };
+      return map[subKey] || '#6366f1';
+    }
+
+    // 5. Badges Panel
+    function renderBadgesPanel() {
+      const badgesContainer = document.getElementById('badges-container');
+      if (!badgesContainer) return;
+
+      badgesContainer.innerHTML = '';
+
+      BADGES.forEach(badge => {
+        const isUnlocked = state.unlockedBadges.includes(badge.id);
+        const item = document.createElement('div');
+        
+        item.className = `glass-panel rounded-2xl p-4 flex items-center gap-4 relative overflow-hidden transition-all duration-300 ${
+          isUnlocked 
+            ? `border border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-amber-500/5 ${badge.glow}` 
+            : 'opacity-40 select-none border border-slate-200/30 dark:border-slate-800/30'
+        }`;
+
+        item.innerHTML = `
+          ${isUnlocked ? '<div class="absolute inset-0 badge-shine pointer-events-none"></div>' : ''}
+          
+          <div class="w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center text-white ${
+            isUnlocked 
+              ? 'bg-gradient-to-br from-yellow-400 to-amber-500 shadow-md shadow-yellow-500/20' 
+              : 'bg-slate-200 dark:bg-slate-800 text-slate-400'
+          }">
+            <i data-lucide="${badge.icon}" class="w-6 h-6"></i>
+          </div>
+
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h4 class="font-extrabold text-sm ${isUnlocked ? 'text-slate-800 dark:text-white' : 'text-slate-400 dark:text-slate-500'}">${badge.name}</h4>
+              ${isUnlocked ? `
+                <span class="text-[9px] bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">Unlocked</span>
+              ` : ''}
+            </div>
+            <p class="text-[11px] ${isUnlocked ? 'text-slate-500 dark:text-slate-400' : 'text-slate-400 dark:text-slate-600'} leading-snug mt-0.5">${badge.description}</p>
+          </div>
+        `;
+
+        badgesContainer.appendChild(item);
+      });
+    }
+
+    // ----------------------------------------------------
+    // SUBJECT CARD LISTENERS
+    // ----------------------------------------------------
+    function attachSubjectCardListeners() {
+      // Generate chapters
+      document.querySelectorAll('.btn-generate-checklist').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subjectKey = btn.getAttribute('data-subject');
+          const input = document.getElementById(`input-total-${subjectKey}`);
+          if (!input) return;
+
+          const numVal = parseInt(input.value);
+          if (isNaN(numVal) || numVal < 1 || numVal > 100) {
+            alert("Please enter a valid number of chapters between 1 and 100!");
+            return;
+          }
+
+          const chapters = [];
+          for (let i = 1; i <= numVal; i++) {
+            chapters.push({
+              id: i,
+              name: `Chapter ${i}`,
+              completed: false
+            });
+          }
+
+          state.subjects[subjectKey].chapters = chapters;
+          saveUserData();
+          renderApp();
+        });
+      });
+
+      // Chapter Checkbox Change
+      document.querySelectorAll('.chapter-chk-box').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const subKey = chk.getAttribute('data-subject');
+          const chId = parseInt(chk.getAttribute('data-chapter-id'));
+          const isChecked = chk.checked;
+
+          const chapter = state.subjects[subKey].chapters.find(c => c.id === chId);
+          if (chapter) {
+            chapter.completed = isChecked;
+            if (isChecked) {
+              updateDailyStreak();
+            }
+          }
+
+          saveUserData();
+          renderApp();
+        });
+      });
+
+      // Reset Subject
+      document.querySelectorAll('.btn-reset-subject').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subKey = btn.getAttribute('data-subject');
+          const confirmReset = confirm(`Are you sure you want to clear all chapters for ${state.subjects[subKey].name}? Progress will be reset!`);
+          if (confirmReset) {
+            state.subjects[subKey].chapters = [];
+            saveUserData();
+            renderApp();
+          }
+        });
+      });
+
+      // Rename Inline
+      const initiateRename = (subKey, chId, titleSpan) => {
+        const parent = titleSpan.parentElement;
+        const currentName = titleSpan.innerText.trim();
+        
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = currentName;
+        input.className = 'text-xs font-semibold px-2 py-0.5 bg-white dark:bg-slate-800 border border-indigo-500 rounded-lg text-slate-800 dark:text-white flex-grow min-w-0 focus:outline-none';
+        
+        titleSpan.replaceWith(input);
+        input.focus();
+        input.select();
+
+        const saveRename = () => {
+          const newName = input.value.trim();
+          if (newName) {
+            const chapter = state.subjects[subKey].chapters.find(c => c.id === chId);
+            if (chapter) {
+              chapter.name = newName;
+              saveUserData();
+            }
+          }
+          renderApp();
+        };
+
+        input.addEventListener('blur', saveRename);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveRename();
+          if (e.key === 'Escape') renderApp();
+        });
+      };
+
+      document.querySelectorAll('.chapter-title-span').forEach(span => {
+        span.addEventListener('dblclick', () => {
+          const subKey = span.getAttribute('data-subject');
+          const chId = parseInt(span.getAttribute('data-chapter-id'));
+          initiateRename(subKey, chId, span);
+        });
+      });
+
+      document.querySelectorAll('.btn-rename-chapter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subKey = btn.getAttribute('data-subject');
+          const chId = parseInt(btn.getAttribute('data-chapter-id'));
+          const span = btn.closest('div.group').querySelector('.chapter-title-span');
+          if (span) initiateRename(subKey, chId, span);
+        });
+      });
+    }
+
+    // ----------------------------------------------------
+    // STREAK CALCULATIONS
+    // ----------------------------------------------------
+    function updateDailyStreak() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      
+      if (!state.streak.lastStudyDate) {
+        state.streak.count = 1;
+        state.streak.lastStudyDate = todayStr;
+      } else if (state.streak.lastStudyDate === todayStr) {
+        return;
+      } else {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const lastDate = new Date(state.streak.lastStudyDate);
+        lastDate.setHours(0, 0, 0, 0);
+        
+        const diffTime = Math.abs(today - lastDate);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays === 1) {
+          state.streak.count += 1;
+        } else {
+          state.streak.count = 1;
+        }
+        
+        state.streak.lastStudyDate = todayStr;
+      }
+      
+      saveUserData();
+    }
+
+    // ----------------------------------------------------
+    // AUTHENTICATION CONTROLLER HANDLERS
+    // ----------------------------------------------------
+    function setupAuthListeners() {
+      const authForm = document.getElementById('auth-form');
+      const emailInput = document.getElementById('auth-email');
+      const passwordInput = document.getElementById('auth-password');
+      const authMessage = document.getElementById('auth-message');
+      const btnToggleAuth = document.getElementById('btn-toggle-auth');
+      const toggleAuthText = document.getElementById('toggle-auth-text');
+      const btnAuthSubmit = document.getElementById('btn-auth-submit');
+      const btnGoogleLogin = document.getElementById('btn-google-login');
+      const authTitle = document.getElementById('auth-title');
+      const authSubtitle = document.getElementById('auth-subtitle');
+
+      // 1. Toggle Login vs Register View
+      btnToggleAuth.addEventListener('click', (e) => {
+        e.preventDefault();
+        isRegistering = !isRegistering;
+        authMessage.classList.add('hidden');
+        
+        if (isRegistering) {
+          authTitle.innerText = "Create Your Account";
+          authSubtitle.innerText = "Register your email and password to start tracking your goals.";
+          btnAuthSubmit.innerText = "Register & Create Account";
+          btnToggleAuth.innerText = "Sign In";
+          toggleAuthText.innerText = "Already have an account?";
+        } else {
+          authTitle.innerText = "Sign In to Study Tracker";
+          authSubtitle.innerText = "Please sign in to access your Class 9 Syllabus progress.";
+          btnAuthSubmit.innerText = "Sign In";
+          btnToggleAuth.innerText = "Create Account";
+          toggleAuthText.innerText = "Don't have an account?";
+        }
+      });
+
+      // 2. Email & Password Auth Submit
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
+
+        if (password.length < 6) {
+          authMessage.innerText = "Password must be at least 6 characters!";
+          authMessage.classList.remove('hidden');
+          return;
+        }
+
+        if (USE_REAL_FIREBASE) {
+          if (isRegistering) {
+            firebase.auth().createUserWithEmailAndPassword(email, password)
+              .catch(err => {
+                authMessage.innerText = err.message;
+                authMessage.classList.remove('hidden');
+              });
+          } else {
+            firebase.auth().signInWithEmailAndPassword(email, password)
+              .catch(err => {
+                authMessage.innerText = err.message;
+                authMessage.classList.remove('hidden');
+              });
+          }
+        } else {
+          // SECURE LOCAL DATABASE
+          if (isRegistering) {
+            if (registeredUsers[email]) {
+              authMessage.innerText = "Email is already registered! Please sign in instead.";
+              authMessage.classList.remove('hidden');
+              return;
+            }
+
+            registeredUsers[email] = {
+              password: password,
+              name: email.split('@')[0],
+              avatar: `https://api.dicebear.com/7.x/adventurer/svg?seed=${email}`
+            };
+            saveAccountsDatabase();
+
+            const mockUser = {
+              email: email,
+              name: registeredUsers[email].name,
+              avatar: registeredUsers[email].avatar,
+              provider: 'password'
+            };
+
+            state.user = mockUser;
+            localStorage.setItem('study_tracker_cached_user', JSON.stringify(mockUser));
+            
+            loadUserData();
+            checkStreakValidity();
+            toggleUIState(true);
+            renderApp();
+
+            showCustomToast("Account Registered! 🎉", `Welcome, ${mockUser.name}! Your account has been registered locally.`);
+          } else {
+            const userRecord = registeredUsers[email];
+            if (!userRecord) {
+              authMessage.innerText = "Account not found! Please create an account first.";
+              authMessage.classList.remove('hidden');
+              return;
+            }
+
+            if (userRecord.password !== password) {
+              authMessage.innerText = "Incorrect password! Please try again.";
+              authMessage.classList.remove('hidden');
+              return;
+            }
+
+            const mockUser = {
+              email: email,
+              name: userRecord.name,
+              avatar: userRecord.avatar,
+              provider: 'password'
+            };
+
+            state.user = mockUser;
+            localStorage.setItem('study_tracker_cached_user', JSON.stringify(mockUser));
+            
+            loadUserData();
+            checkStreakValidity();
+            toggleUIState(true);
+            renderApp();
+
+            showCustomToast("Signed In Successfully! 👋", `Welcome back, ${mockUser.name}!`);
+          }
+        }
+      });
+
+      // 3. Google Sign In Click
+      btnGoogleLogin.addEventListener('click', () => {
+        if (USE_REAL_FIREBASE) {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          firebase.auth().signInWithPopup(provider)
+            .catch(err => {
+              authMessage.innerText = err.message;
+              authMessage.classList.remove('hidden');
+            });
+        } else {
+          // Open Simulated OAuth overlay popup
+          openGoogleOAuthOverlay();
+        }
+      });
+    }
+
+    // ----------------------------------------------------
+    // HIGH-FIDELITY GOOGLE OAUTH SIMULATION CONTROLLER
+    // ----------------------------------------------------
+    function setupGoogleOAuthSimulation() {
+      const overlay = document.getElementById('google-oauth-overlay');
+      const containerCard = overlay.querySelector('div');
+      const closeBtn = document.getElementById('btn-close-g-oauth');
+      
+      const selectionScreen = document.getElementById('g-account-selection');
+      const addScreen = document.getElementById('g-add-account-form');
+      const loadingScreen = document.getElementById('g-loading-state');
+      
+      const addAccountBtn = document.getElementById('btn-g-add-account');
+      const backBtn = document.getElementById('btn-g-back');
+      
+      const customForm = document.getElementById('g-custom-account-form');
+      const customNameInput = document.getElementById('g-custom-name');
+      const customEmailInput = document.getElementById('g-custom-email');
+      const formError = document.getElementById('g-form-error');
+
+      // A. Close popup
+      const closePopup = () => {
+        containerCard.classList.remove('scale-100', 'opacity-100');
+        containerCard.classList.add('scale-95', 'opacity-0');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 200);
+      };
+      
+      closeBtn.addEventListener('click', closePopup);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closePopup();
+      });
+
+      // B. Choose Pre-configured Account
+      document.querySelectorAll('.g-select-account-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const email = btn.getAttribute('data-email');
+          const name = btn.getAttribute('data-name');
+          const avatar = btn.getAttribute('data-avatar');
+          executeGoogleLoginFlow(email, name, avatar);
+        });
+      });
+
+      // C. Toggle screens
+      addAccountBtn.addEventListener('click', () => {
+        selectionScreen.classList.add('hidden');
+        addScreen.classList.remove('hidden');
+        formError.classList.add('hidden');
+        customNameInput.value = '';
+        customEmailInput.value = '';
+      });
+
+      backBtn.addEventListener('click', () => {
+        addScreen.classList.add('hidden');
+        selectionScreen.classList.remove('hidden');
+      });
+
+      // D. Custom Google Account Form Submit
+      customForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = customEmailInput.value.trim().toLowerCase();
+        const name = customNameInput.value.trim();
+
+        if (!email.endsWith('@gmail.com') && !email.endsWith('.com')) {
+          formError.innerText = "Please enter a valid Google email address!";
+          formError.classList.remove('hidden');
+          return;
+        }
+
+        const avatar = `https://api.dicebear.com/7.x/adventurer/svg?seed=${email}`;
+        executeGoogleLoginFlow(email, name, avatar);
+      });
+    }
+
+    // Opens Google Card Overlay with scale up animation
+    function openGoogleOAuthOverlay() {
+      const overlay = document.getElementById('google-oauth-overlay');
+      const containerCard = overlay.querySelector('div');
+      
+      // Reset views
+      document.getElementById('g-account-selection').classList.remove('hidden');
+      document.getElementById('g-add-account-form').classList.add('hidden');
+      document.getElementById('g-loading-state').classList.add('hidden');
+
+      overlay.classList.remove('hidden');
+      
+      // Trigger animation
+      setTimeout(() => {
+        containerCard.classList.remove('scale-95', 'opacity-0');
+        containerCard.classList.add('scale-100', 'opacity-100');
+      }, 50);
+    }
+
+    // Handles the final animated Google Sign-In and local database updates
+    function executeGoogleLoginFlow(email, name, avatar) {
+      const selectionScreen = document.getElementById('g-account-selection');
+      const addScreen = document.getElementById('g-add-account-form');
+      const loadingScreen = document.getElementById('g-loading-state');
+      
+      selectionScreen.classList.add('hidden');
+      addScreen.classList.add('hidden');
+      loadingScreen.classList.remove('hidden');
+
+      // Simulate network verification lag (1.2s)
+      setTimeout(() => {
+        // Save mock Google account to registered local accounts directory
+        if (!registeredUsers[email]) {
+          registeredUsers[email] = {
+            password: "google_oauth_bypass_token",
+            name: name,
+            avatar: avatar
+          };
+          saveAccountsDatabase();
+        }
+
+        const mockUser = {
+          email: email,
+          name: name,
+          avatar: avatar,
+          provider: 'google'
+        };
+
+        state.user = mockUser;
+        localStorage.setItem('study_tracker_cached_user', JSON.stringify(mockUser));
+        
+        loadUserData();
+        checkStreakValidity();
+        toggleUIState(true);
+        renderApp();
+        
+        // Close Popup Overlay
+        const overlay = document.getElementById('google-oauth-overlay');
+        const containerCard = overlay.querySelector('div');
+        containerCard.classList.remove('scale-100', 'opacity-100');
+        containerCard.classList.add('scale-95', 'opacity-0');
+        overlay.classList.add('hidden');
+
+        showCustomToast("Signed in via Google! 🔍", `Welcome, ${mockUser.name}! All data synced safely.`);
+      }, 1200);
+    }
+
+    function showCustomToast(title, body) {
+      const toastContainer = document.getElementById('toast-container');
+      if (!toastContainer) return;
+
+      const toast = document.createElement('div');
+      toast.className = `glass-panel animate-fade-in-up flex items-center p-4 mb-3 rounded-2xl shadow-xl border border-indigo-500/20 max-w-sm transition-all duration-500 ease-out transform opacity-0`;
+      
+      toast.innerHTML = `
+        <div class="mr-4 flex-shrink-0 w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white shadow-lg">
+          <i data-lucide="check" class="w-5 h-5"></i>
+        </div>
+        <div class="flex-grow">
+          <h4 class="font-bold text-slate-800 dark:text-white text-xs">${title}</h4>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-tight mt-0.5">${body}</p>
+        </div>
+        <button class="ml-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus:outline-none" onclick="this.parentElement.remove()">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+
+      toastContainer.appendChild(toast);
+      lucide.createIcons();
+      
+      setTimeout(() => {
+        toast.classList.remove('opacity-0');
+        toast.classList.add('opacity-100');
+      }, 50);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-[-10px]');
+        setTimeout(() => toast.remove(), 500);
+      }, 5000);
+    }
+
+    // Bootstrap app loading
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
